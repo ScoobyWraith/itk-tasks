@@ -7,6 +7,9 @@ import itk.academy.tasks.entity.Task;
 import itk.academy.tasks.entity.User;
 import itk.academy.tasks.enums.Sorting;
 import itk.academy.tasks.exception.NotFound;
+import itk.academy.tasks.kafka.KafkaProducerService;
+import itk.academy.tasks.kafka.dto.CreatingTaskEvent;
+import itk.academy.tasks.kafka.dto.SetAssignerEvent;
 import itk.academy.tasks.mapping.TasksMapper;
 import itk.academy.tasks.mapping.UserMapper;
 import itk.academy.tasks.service.TasksService;
@@ -28,6 +31,8 @@ public class TaskServiceImpl implements TasksService {
     private final UserRepository userRepository;
     private final TaskRepository taskRepository;
 
+    private final KafkaProducerService producerService;
+
     @Override
     public TaskDto createTask(CreateTaskDto createTaskDto) {
         User assigner = null;
@@ -38,6 +43,9 @@ public class TaskServiceImpl implements TasksService {
 
         Task task = TasksMapper.fromCreateTaskDto(createTaskDto, assigner);
         task = taskRepository.save(task);
+
+        producerService.sendCreateTaskEvent(new CreatingTaskEvent(task));
+
         return TasksMapper.toTaskDto(task, UserMapper.toAssignerDto(task.getAssigner()));
     }
 
@@ -68,6 +76,9 @@ public class TaskServiceImpl implements TasksService {
         User user = getUserWithCheck(assignerId);
         task.setAssigner(user);
         task = taskRepository.save(task);
+
+        producerService.sendAssignEvent(new SetAssignerEvent(taskId, assignerId));
+
         return TasksMapper.toTaskDto(task, UserMapper.toAssignerDto(task.getAssigner()));
     }
 

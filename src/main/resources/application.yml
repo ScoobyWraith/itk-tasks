@@ -1,8 +1,8 @@
 spring:
-  config:
-    import: optional:file:.env
   main:
     banner-mode: OFF
+  config:
+    import: optional:file:.env
   datasource:
     driverClassName: org.postgresql.Driver
     username: ${DB_USER:itk-academy}
@@ -19,10 +19,17 @@ spring:
   sql:
     init:
       mode: always
-
-
-  logging.level.org.springframework.jdbc.datasource.init: DEBUG
-
+  kafka:
+    bootstrap-servers: localhost:9092
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
+    consumer:
+      group-id: itk
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.springframework.kafka.support.serializer.JsonDeserializer
+      properties:
+        spring.json.trusted.packages: "*"
 
 itk-tasks:
   api:
@@ -31,3 +38,7 @@ itk-tasks:
     fullApiPath: ${itk-tasks.api.path}/${itk-tasks.api.version}
     resources:
       tasks: ${itk-tasks.api.fullApiPath}/tasks
+  kafka:
+    topic:
+      assign: ${KAFKA_TOPIC_ASSIGN:itk.topic.assign.v1}
+      task: ${KAFKA_TOPIC_CREATE_TASK:itk.topic.create-task.v1}
