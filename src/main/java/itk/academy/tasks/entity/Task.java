@@ -1,6 +1,5 @@
 package itk.academy.tasks.entity;
 
-import itk.academy.tasks.dto.AssignerDto;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
