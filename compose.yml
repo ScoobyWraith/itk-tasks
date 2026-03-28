@@ -11,12 +11,14 @@ services:
       - "${DB_PORT:-5431}:5432"
     volumes:
       - ./db_data:/var/lib/postgresql/data
+    networks:
+      - itk-academy
   kafka:
     image: confluentinc/confluent-local:7.4.3
     hostname: kafka
     container_name: kafka
     ports:
-      - "9092:9092"
+      - 9092:9092
     volumes:
       - ./kafka_data:/var/lib/kafka/data
     restart: unless-stopped
@@ -26,6 +28,8 @@ services:
       KAFKA_PROCESS_ROLES: 'broker,controller'
       KAFKA_CONTROLLER_QUORUM_VOTERS: '1@kafka:29093'
       KAFKA_LISTENERS: 'PLAINTEXT://kafka:29092,CONTROLLER://kafka:29093,PLAINTEXT_HOST://0.0.0.0:9092'
+    networks:
+      - itk-academy
   kafka-init-topics:
     image: confluentinc/confluent-local:7.4.3
     container_name: kafka-init-topics
@@ -50,3 +54,23 @@ services:
           --bootstrap-server kafka:29092
       "
     init: true
+    networks:
+      - itk-academy
+  api-service:
+    build: .
+    depends_on:
+      - db
+      - kafka
+    ports:
+      - 8080:8080
+    environment:
+      POSTGRES_HOST: db
+      POSTGRES_PORT: 5432
+      KAFKA_HOST: kafka
+      KAFKA_PORT: 29092
+    networks:
+      - itk-academy
+
+networks:
+  itk-academy:
+    driver: bridge

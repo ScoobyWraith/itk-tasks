@@ -7,7 +7,7 @@ spring:
     driverClassName: org.postgresql.Driver
     username: ${DB_USER:itk-academy}
     password: ${DB_PASSWORD:itk-academy}
-    url: jdbc:postgresql://localhost:${DB_PORT:5431}/${DB_NAME:itk-academy}
+    url: jdbc:postgresql://${POSTGRES_HOST:localhost}:${POSTGRES_PORT:5431}/${DB_NAME:itk-academy}
   jpa:
     show-sql: true
     properties:
@@ -20,7 +20,7 @@ spring:
     init:
       mode: always
   kafka:
-    bootstrap-servers: localhost:9092
+    bootstrap-servers: ${KAFKA_HOST:localhost}:${KAFKA_PORT:9092}
     producer:
       key-serializer: org.apache.kafka.common.serialization.StringSerializer
       value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
